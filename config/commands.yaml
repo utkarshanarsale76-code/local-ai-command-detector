@@ -1,0 +1,24 @@
+commands:
+  - name: SHOW_PENDING_VENDOR_PAYMENTS
+    description: Show all pending payments for vendors.
+    command: vendor payments --status pending
+    examples:
+      - Show me all pending vendor payments.
+      - List unpaid vendor bills.
+      - Find vendors with outstanding payments.
+
+  - name: SHOW_ALL_VENDORS
+    description: Display all registered vendors.
+    command: vendor list
+    examples:
+      - Show all vendors.
+      - List registered suppliers.
+      - Display vendor details.
+
+  - name: SHOW_EXPENSE_REPORT
+    description: Display the expense report.
+    command: expense report
+    examples:
+      - Show expense report.
+      - Display total expenses.
+      - Generate expense summary.

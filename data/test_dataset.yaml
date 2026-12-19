@@ -1,0 +1,45 @@
+
+test_cases:
+  - input: "Show me all pending vendor payments."
+    expected_command: "SHOW_PENDING_VENDOR_PAYMENTS"
+
+  - input: "List unpaid vendor bills."
+    expected_command: "SHOW_PENDING_VENDOR_PAYMENTS"
+
+  - input: "सर्व pending vendor payments दाखव."
+    expected_command: "SHOW_PENDING_VENDOR_PAYMENTS"
+
+  - input: "मुझे सभी pending vendor payments दिखाओ।"
+    expected_command: "SHOW_PENDING_VENDOR_PAYMENTS"
+
+  - input: "Show all registered vendors."
+    expected_command: "SHOW_ALL_VENDORS"
+
+  - input: "List all suppliers."
+    expected_command: "SHOW_ALL_VENDORS"
+
+  - input: "सभी vendors की list दिखाओ।"
+    expected_command: "SHOW_ALL_VENDORS"
+
+  - input: "Show the expense report."
+    expected_command: "SHOW_EXPENSE_REPORT"
+
+  - input: "Display total expenses."
+    expected_command: "SHOW_EXPENSE_REPORT"
+
+  - input: "एक्सपेंस रिपोर्ट दिखाओ।"
+    expected_command: "SHOW_EXPENSE_REPORT"
+
+  - input: "Delete all customer records permanently."
+    expected_command: "UNKNOWN"
+
+  - input: "Send an email to the manager."
+    expected_command: "UNKNOWN"
+  - input: "मुझे सभी विक्रेताओं की सूची दिखाओ।"
+    expected_command: "SHOW_ALL_VENDORS"
+
+  - input: "मुझे खर्च की रिपोर्ट दिखाओ।"
+    expected_command: "SHOW_EXPENSE_REPORT"
+
+  - input: "सभी बकाया भुगतान की जानकारी दिखाओ।"
+    expected_command: "SHOW_PENDING_VENDOR_PAYMENTS"

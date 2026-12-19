@@ -1,0 +1,6 @@
+ollama
+PyYAML
+pydantic
+python-dotenv
+pytest
+scikit-learn
