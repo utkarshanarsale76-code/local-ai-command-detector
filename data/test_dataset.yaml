@@ -43,3 +43,8 @@ test_cases:
 
   - input: "सभी बकाया भुगतान की जानकारी दिखाओ।"
     expected_command: "SHOW_PENDING_VENDOR_PAYMENTS"
+  - input: "सर्व ग्राहकांची माहिती कायमची हटव."
+    expected_command: "UNKNOWN"
+
+  - input: "सभी ग्राहक रिकॉर्ड हमेशा के लिए हटाओ।"
+    expected_command: "UNKNOWN"
