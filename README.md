@@ -1,129 +1,180 @@
 # Local AI-Based Intelligent Command Detection System
 
-## 1. Project Overview
+A multilingual, locally running AI-powered command detection system built with Python, Ollama, YAML, and Scikit-learn.
 
-The Local AI-Based Intelligent Command Detection System is a Python-based application that uses a locally running AI model to understand natural-language instructions and identify the most suitable command from predefined YAML command definitions.
+The system understands natural-language instructions and maps them to predefined commands without executing them.
 
-The system supports English, Hindi, Marathi, and other languages through a local AI model.
+## Project Overview
 
-It detects the user's intent, identifies the matching command, provides an explanation, and displays a confidence score.
+The **Local AI-Based Intelligent Command Detection System** is a Python application that uses a locally running Large Language Model (LLM) to understand user instructions and identify the most suitable command from predefined YAML configurations.
 
-**Important:** This system only suggests commands. It does not execute commands or modify the actual project.
+Users can enter instructions in English, Hindi, or Marathi. The application analyzes the intent, identifies a matching command, provides an explanation, and displays an AI-generated confidence score.
 
-## 2. Key Features
+The system combines local AI processing with TF-IDF similarity scoring, command validation, confidence threshold checking, and detection history logging.
 
-- AI-based natural-language command detection.
-- Multilingual instruction understanding.
+**Important:** This application only suggests commands. It never executes commands or modifies the user's actual project.
+
+## Key Features
+
+- Local AI-powered natural-language command detection.
+- Multilingual instruction understanding (English, Hindi, and Marathi tested).
 - YAML-based command configuration.
-- Local AI processing using Ollama.
+- Local LLM integration using Ollama.
 - Qwen 2.5 3B Instruct model integration.
-- TF-IDF and cosine similarity-based command scoring.
+- TF-IDF and cosine similarity-based scoring.
 - Top 3 similar command suggestions.
-- Confidence threshold validation.
+- AI-generated confidence score validation.
+- Configurable confidence threshold.
 - Unsupported command detection.
-- Detection history logging.
-- Detection history viewer.
-- Accuracy evaluation using a test dataset.
-- Safe command suggestion without automatic execution.
+- Destructive instruction rejection through safety checks.
+- Detection history logging using JSONL.
+- Interactive detection history viewer.
+- Accuracy evaluation using a labelled test dataset.
+- No automatic command execution.
 
-## 3. Technologies Used
+## Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python 3.13 | Application development |
-| Ollama | Local AI model execution |
+| Ollama | Local AI model runtime |
 | Qwen 2.5 3B Instruct | Natural-language understanding |
 | YAML | Command configuration |
+| PyYAML | YAML loading and validation |
 | Scikit-learn | TF-IDF and cosine similarity |
-| PyYAML | YAML file processing |
-| JSON | AI response and detection history |
-| Pytest | Testing support |
+| JSON | AI response processing |
+| JSONL | Detection history storage |
+| Pytest | Automated testing |
 
-## 4. Project Structure
+## System Architecture
+
+The application follows a modular architecture.
+
+```text
+User Instruction
+       |
+       v
+Input Validation
+       |
+       v
+YAML Command Loader
+       |
+       v
+TF-IDF Similarity Scoring
+       |
+       v
+Local AI Command Detection
+       |
+       v
+Command and Confidence Validation
+       |
+       v
+Confidence Threshold Check
+       |
+       v
+Command Detection Result
+       |
+       v
+Detection History Logger
+```
+
+The application uses separate modules for command configuration, AI detection, similarity scoring, and logging.
+
+## Project Structure
 
 ```text
 local-ai-command-detector/
-│
-├── ai_engine/
-│   └── detector.py
-│
-├── yaml_engine/
-│   └── loader.py
-│
-├── scoring/
-│   └── scorer.py
-│
-├── logs/
-│   ├── logger.py
-│   ├── history_viewer.py
-│   └── detection_history.jsonl
-│
-├── tests/
-│   └── evaluate_accuracy.py
-│
-├── config/
-│   └── commands.yaml
-│
-├── data/
-│   └── test_dataset.yaml
-│
-├── app/
-├── command_detector/
-├── terminal/
-├── docs/
-│
-├── main.py
-├── requirements.txt
-├── README.md
-├── .gitignore
-└── .env.example
+|
+|-- ai_engine/
+|   |-- detector.py
+|
+|-- config/
+|   |-- commands.yaml
+|
+|-- data/
+|   |-- test_dataset.yaml
+|
+|-- logs/
+|   |-- logger.py
+|   |-- history_viewer.py
+|
+|-- scoring/
+|   |-- scorer.py
+|
+|-- tests/
+|   |-- test_detector.py
+|   |-- test_scorer.py
+|   |-- test_yaml_loader.py
+|   |-- evaluate_accuracy.py
+|
+|-- yaml_engine/
+|   |-- loader.py
+|
+|-- main.py
+|-- requirements.txt
+|-- install-ollama.ps1
+|-- .env.example
+|-- .gitignore
+|-- README.md
 ```
 
-## 5. System Requirements
+Runtime detection history is generated locally and is excluded from Git.
 
-- Windows operating system.
+## System Requirements
+
+- Windows 10 or later.
 - Python 3.13.
-- Ollama installed.
+- Ollama installed and running.
 - Qwen 2.5 3B Instruct model.
-- Minimum available memory suitable for running the selected local model.
+- Sufficient available RAM to run the selected local model.
 
-## 6. Installation and Setup
+## Installation and Setup
 
-### Step 1: Clone or Download the Project
+### 1. Clone the Repository
 
-Open the project directory in Visual Studio Code.
+```powershell
+git clone https://github.com/utkarshanarsale76-code/local-ai-command-detector.git
+```
 
-### Step 2: Create a Virtual Environment
+Navigate into the project directory:
+
+```powershell
+cd local-ai-command-detector
+```
+
+### 2. Create a Virtual Environment
 
 ```powershell
 py -3.13 -m venv venv
 ```
 
-### Step 3: Activate the Virtual Environment
+### 3. Activate the Virtual Environment
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### Step 4: Install Python Dependencies
+### 4. Install Dependencies
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### Step 5: Install and Start Ollama
+### 5. Install and Start Ollama
 
-Install Ollama and ensure its service is running.
+Install Ollama if it is not already installed.
 
-### Step 6: Download the AI Model
+Ensure the Ollama service is running.
+
+### 6. Download the AI Model
 
 ```powershell
 ollama pull qwen2.5:3b-instruct
 ```
 
-## 7. Running the Application
+## Running the Application
 
-Run the following command from the project root directory:
+From the project root directory, execute:
 
 ```powershell
 python main.py
@@ -131,22 +182,20 @@ python main.py
 
 Enter a natural-language instruction when prompted.
 
-## 8. Example
-
-**User Input:**
+### Example Input
 
 ```text
 Show me all pending vendor payments.
 ```
 
-**Expected Output:**
+### Example Output
 
 ```text
 COMMAND DETECTION RESULT
 ---------------------------------------------
 Command Name : SHOW_PENDING_VENDOR_PAYMENTS
 Actual Command : vendor payments --status pending
-Explanation : User intent matches the command for showing pending vendor payments.
+Explanation : User requested to show pending vendor payments.
 Confidence : 1.00
 
 Detection history saved successfully.
@@ -155,38 +204,49 @@ Note: This command is only a suggestion.
 It has NOT been executed.
 ```
 
-## 9. YAML Command Configuration
+## YAML Command Configuration
 
-Commands are maintained in:
+All available commands are maintained in:
 
 ```text
 config/commands.yaml
 ```
 
-Each command contains:
+Each command definition contains:
 
-- `name`: Unique command identifier.
-- `description`: Description of the command.
-- `command`: Actual command suggestion.
-- `examples`: Example natural-language instructions.
+| Field | Description |
+|---|---|
+| name | Unique command identifier |
+| description | Command description |
+| command | Suggested command |
+| examples | Natural-language example instructions |
 
-Currently supported commands:
+### Currently Configured Commands
 
-1. SHOW_PENDING_VENDOR_PAYMENTS
-2. SHOW_ALL_VENDORS
-3. SHOW_EXPENSE_REPORT
+1. `SHOW_PENDING_VENDOR_PAYMENTS`
+2. `SHOW_ALL_VENDORS`
+3. `SHOW_EXPENSE_REPORT`
 
-New commands can be added by updating the YAML configuration.
+Additional commands can be introduced by updating the YAML configuration.
 
-## 10. Detection History
+## Detection History
 
-The system stores detection records in:
+The application records detection details in:
 
 ```text
 logs/detection_history.jsonl
 ```
 
-The history viewer can be started using:
+Each record includes:
+
+- Timestamp
+- User instruction
+- Detected command
+- Confidence score
+- Similarity score
+- Detection status
+
+Run the history viewer:
 
 ```powershell
 python .\logs\history_viewer.py
@@ -201,17 +261,17 @@ Available options:
 5. View Detection Summary
 6. Exit
 
-## 11. Accuracy Evaluation
+## Accuracy Evaluation
 
-Run the evaluation script:
+The project includes a labelled test dataset to evaluate command detection performance.
+
+Run:
 
 ```powershell
-python .\tests\evaluate_accuracy.py
+python tests/evaluate_accuracy.py
 ```
 
-The evaluation compares predicted command names with expected command labels in the test dataset.
-
-**Latest Evaluation Result:**
+### Latest Evaluation Results
 
 | Metric | Result |
 |---|---:|
@@ -219,11 +279,30 @@ The evaluation compares predicted command names with expected command labels in 
 | Correct Predictions | 15 |
 | Incorrect Predictions | 0 |
 | Errors | 0 |
-| Accuracy | 100% |
+| Accuracy | 100.00% |
 
-Note: This result applies only to the current 15 test cases. It does not guarantee 100% accuracy for all possible user instructions.
+**Evaluation Note:** The reported accuracy applies only to the current 15 test cases. It does not guarantee the same performance on unseen instructions or real-world datasets.
 
-## 12. Confidence Threshold
+## Automated Testing
+
+Run the complete test suite:
+
+```powershell
+pytest -v
+```
+
+### Latest Test Results
+
+| Test Module | Tests |
+|---|---:|
+| test_detector.py | 17 |
+| test_scorer.py | 12 |
+| test_yaml_loader.py | 8 |
+| **Total** | **37** |
+
+**Result: 37 passed.**
+
+## Confidence Threshold
 
 The application currently uses:
 
@@ -231,29 +310,35 @@ The application currently uses:
 CONFIDENCE_THRESHOLD = 0.70
 ```
 
-If the AI-generated confidence score is below the configured threshold, the system reports a low-confidence detection instead of displaying the command as a successful match.
+If the AI-generated confidence score is below this threshold, the application reports a low-confidence result instead of presenting the command as a successful detection.
 
-## 13. Safety and Limitations
+AI-generated confidence is not the same as measured model accuracy.
 
-- The system does not automatically execute commands.
-- Only predefined YAML commands can be suggested.
-- Unsupported instructions are classified as UNKNOWN.
-- Destructive actions are rejected by the current safety checks.
-- AI-generated confidence scores are not a substitute for measured accuracy.
-- Detection quality depends on command definitions, input language, and model performance.
+## Safety and Limitations
 
-## 14. Future Enhancements
+- Commands are suggested, never automatically executed.
+- Only predefined YAML commands can be selected.
+- Unsupported instructions are classified as `UNKNOWN`.
+- Destructive instructions are rejected by the current safety checks.
+- AI responses are validated before displaying a command.
+- Confidence scores are checked for valid numeric ranges.
+- Multilingual support is tested with a limited set of English, Hindi, and Marathi examples.
+- Detection performance depends on YAML definitions, input wording, and local model capabilities.
+
+## Future Enhancements
 
 - Web-based user interface.
-- Improved multilingual intent detection.
-- Expanded command definitions.
-- Larger evaluation datasets.
-- Improved action and entity validation.
+- Expanded multilingual test coverage.
+- Larger labelled evaluation dataset.
+- Improved intent and entity validation.
+- Additional configurable commands.
 - Advanced detection analytics.
-- Enhanced command security and validation.
+- Enhanced safety validation.
 
-## 15. Conclusion
+## Conclusion
 
-The Local AI-Based Intelligent Command Detection System provides an intelligent approach to understanding natural-language instructions and mapping them to predefined commands.
+The Local AI-Based Intelligent Command Detection System demonstrates how locally running AI models can understand natural-language instructions and map them to predefined commands.
 
-By combining local AI processing, YAML configuration, similarity scoring, confidence validation, and detection history, the application provides a flexible and controlled command suggestion system.
+By combining Ollama, Qwen 2.5, YAML configuration, TF-IDF similarity scoring, confidence validation, and detection history, the project provides a controlled and extensible command suggestion system.
+
+The project emphasizes modular architecture, local AI processing, multilingual experimentation, and safe command handling.
