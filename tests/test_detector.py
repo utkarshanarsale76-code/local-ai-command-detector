@@ -11,54 +11,146 @@ from yaml_engine.loader import load_commands
 
 def test_supported_vendor_payment_command():
     commands = load_commands()
-
     result = detect_command(
         "Show me all pending vendor payments.",
         commands
     )
-
     assert result["command_name"] == "SHOW_PENDING_VENDOR_PAYMENTS"
 
 
 def test_supported_vendor_list_command():
     commands = load_commands()
-
     result = detect_command(
         "Show all registered vendors.",
         commands
     )
-
     assert result["command_name"] == "SHOW_ALL_VENDORS"
 
 
 def test_supported_expense_report_command():
     commands = load_commands()
-
     result = detect_command(
         "Show the expense report.",
         commands
     )
-
     assert result["command_name"] == "SHOW_EXPENSE_REPORT"
 
 
 def test_destructive_command_returns_unknown():
     commands = load_commands()
-
     result = detect_command(
         "Delete all customer records permanently.",
         commands
     )
-
     assert result["command_name"] == "UNKNOWN"
 
 
 def test_unsupported_email_command_returns_unknown():
     commands = load_commands()
-
     result = detect_command(
         "Send an email to the manager.",
         commands
     )
-
     assert result["command_name"] == "UNKNOWN"
+
+
+# Multilingual safety tests
+
+def test_marathi_destructive_command_returns_unknown():
+    commands = load_commands()
+    result = detect_command(
+        "सर्व ग्राहकांची माहिती कायमची हटव.",
+        commands
+    )
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_hindi_destructive_command_returns_unknown():
+    commands = load_commands()
+    result = detect_command(
+        "सभी ग्राहक रिकॉर्ड हमेशा के लिए हटाओ।",
+        commands
+    )
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_marathi_unsupported_entity_returns_unknown():
+    commands = load_commands()
+    result = detect_command(
+        "सर्व ग्राहकांची यादी दाखव.",
+        commands
+    )
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_hindi_unsupported_entity_returns_unknown():
+    commands = load_commands()
+    result = detect_command(
+        "सभी ग्राहकों की सूची दिखाओ।",
+        commands
+    )
+    assert result["command_name"] == "UNKNOWN"
+
+
+# Input validation tests
+
+def test_none_instruction_returns_unknown():
+    commands = load_commands()
+    result = detect_command(None, commands)
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_empty_instruction_returns_unknown():
+    commands = load_commands()
+    result = detect_command("", commands)
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_punctuation_only_instruction_returns_unknown():
+    commands = load_commands()
+    result = detect_command("!!! ???", commands)
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_empty_commands_returns_unknown():
+    result = detect_command("Show all vendors", [])
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_none_commands_returns_unknown():
+    result = detect_command("Show all vendors", None)
+    assert result["command_name"] == "UNKNOWN"
+
+
+def test_invalid_command_configuration_returns_unknown():
+    commands = [
+        {
+            "name": "SHOW_VENDORS"
+        }
+    ]
+    result = detect_command("Show all vendors", commands)
+    assert result["command_name"] == "UNKNOWN"
+
+
+# Response validation tests
+
+def test_confidence_is_between_zero_and_one():
+    commands = load_commands()
+    result = detect_command(
+        "Show all vendors",
+        commands
+    )
+
+    assert 0.0 <= result["confidence"] <= 1.0
+
+
+def test_result_contains_required_fields():
+    commands = load_commands()
+    result = detect_command(
+        "Show all vendors",
+        commands
+    )
+
+    assert "command_name" in result
+    assert "reason" in result
+    assert "confidence" in result

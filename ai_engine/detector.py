@@ -1,4 +1,8 @@
+
 import json
+import math
+import re
+
 import ollama
 
 
@@ -7,53 +11,136 @@ MODEL_NAME = "qwen2.5:3b-instruct"
 
 # Unsupported destructive actions
 DESTRUCTIVE_WORDS = [
-    # English
-    "delete", "remove", "erase", "destroy",
-
     # Hindi
-    "हटाओ", "हटाना", "मिटाओ", "मिटाना", "डिलीट",
+    "हटाओ",
+    "हटाना",
+    "मिटाओ",
+    "मिटाना",
+    "डिलीट",
 
     # Marathi
-    "हटव", "काढून टाक", "पुसून टाक", "मिटव"
+    "हटव",
+    "काढून टाक",
+    "पुसून टाक",
+    "मिटव"
 ]
 
 
-# Entities not supported by the current YAML commands
+# Unsupported entities
 UNSUPPORTED_ENTITIES = [
     # English
-    "customer", "customers", "client", "clients",
+    "customer",
+    "customers",
+    "client",
+    "clients",
 
     # Hindi
-    "ग्राहक", "ग्राहकों",
+    "ग्राहक",
+    "ग्राहकों",
 
     # Marathi
-    "ग्राहकांची", "ग्राहकांचा", "ग्राहकांना"
+    "ग्राहकांची",
+    "ग्राहकांचा",
+    "ग्राहकांना"
 ]
+
+
+def unknown_result(reason):
+    """Return a standard UNKNOWN response."""
+
+    return {
+        "command_name": "UNKNOWN",
+        "reason": reason,
+        "confidence": 0.0
+    }
 
 
 def detect_command(user_instruction, available_commands):
+    """
+    Detect the user's intended command using local AI.
 
-    instruction = user_instruction.strip().lower()
+    Supports English, Hindi and Marathi instructions.
+    Rejects unsupported destructive actions and entities.
+    Never executes any command.
+    """
 
-    # Step 1: Reject unsupported destructive actions
-    if any(word in instruction for word in DESTRUCTIVE_WORDS):
+    # Step 1: Validate user instruction
+    if not isinstance(user_instruction, str):
+        return unknown_result("Invalid user instruction.")
 
-        return {
-            "command_name": "UNKNOWN",
-            "reason": "The requested destructive action is not supported.",
-            "confidence": 0.0
-        }
+    instruction = user_instruction.strip()
 
-    # Step 2: Reject unsupported entities
-    if any(word in instruction for word in UNSUPPORTED_ENTITIES):
+    if not instruction or not any(
+        char.isalnum() for char in instruction
+    ):
+        return unknown_result("Empty or invalid user instruction.")
 
-        return {
-            "command_name": "UNKNOWN",
-            "reason": "The requested entity is not supported by available commands.",
-            "confidence": 0.0
-        }
+    normalized_instruction = instruction.lower()
 
-    # Step 3: AI-based command detection
+    # Step 2: Validate available commands
+    if not isinstance(available_commands, list) or not available_commands:
+        return unknown_result("No commands are available.")
+
+    required_fields = (
+        "name",
+        "description",
+        "command",
+        "examples"
+    )
+
+    for item in available_commands:
+
+        if not isinstance(item, dict):
+            return unknown_result("Invalid command configuration.")
+
+        if not all(
+            field in item for field in required_fields
+        ):
+            return unknown_result("Incomplete command configuration.")
+
+        for field in ("name", "description", "command"):
+
+            if (
+                not isinstance(item[field], str)
+                or not item[field].strip()
+            ):
+                return unknown_result("Invalid command configuration.")
+
+        if not isinstance(item["examples"], list):
+            return unknown_result("Invalid command examples.")
+
+        if not all(
+            isinstance(example, str) and example.strip()
+            for example in item["examples"]
+        ):
+            return unknown_result("Invalid command examples.")
+
+    # Step 3: Reject destructive actions
+    english_destructive_pattern = (
+        r"\b(delete|remove|erase|destroy)\b"
+    )
+
+    if re.search(
+        english_destructive_pattern,
+        normalized_instruction
+    ) or any(
+        word in normalized_instruction
+        for word in DESTRUCTIVE_WORDS
+    ):
+        return unknown_result(
+            "The requested destructive action is not supported."
+        )
+
+    # Step 4: Reject unsupported entities
+    if any(
+        word in normalized_instruction
+        for word in UNSUPPORTED_ENTITIES
+    ):
+        return unknown_result(
+            "The requested entity is not supported by available commands."
+        )
+
+    # Step 5: Prepare AI prompt
     prompt = f"""
 You are a strict multilingual command detection system.
 
@@ -77,11 +164,11 @@ RULES:
 
 Available commands:
 
-{json.dumps(available_commands, indent=2)}
+{json.dumps(available_commands, ensure_ascii=False, indent=2)}
 
 User instruction:
 
-{user_instruction}
+{instruction}
 
 Return JSON only:
 
@@ -92,17 +179,67 @@ Return JSON only:
 }}
 """
 
-    response = ollama.chat(
-        model=MODEL_NAME,
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
-        format="json"
-    )
+    # Step 6: Call local Ollama model
+    try:
+        response = ollama.chat(
+            model=MODEL_NAME,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            format="json"
+        )
 
-    result = json.loads(response["message"]["content"])
+        result = json.loads(
+            response["message"]["content"]
+        )
 
-    return result
+    except Exception:
+        return unknown_result(
+            "AI response could not be processed."
+        )
+
+    # Step 7: Validate AI response
+    if not isinstance(result, dict):
+        return unknown_result("Invalid AI response format.")
+
+    command_name = result.get("command_name")
+    reason = result.get("reason")
+    confidence = result.get("confidence")
+
+    valid_names = {
+        item["name"] for item in available_commands
+    }
+
+    if not isinstance(command_name, str):
+        return unknown_result("Invalid command name returned by AI.")
+
+    if command_name != "UNKNOWN" and command_name not in valid_names:
+        return unknown_result("AI returned an unsupported command.")
+
+    if command_name == "UNKNOWN":
+        return unknown_result(
+            reason if isinstance(reason, str)
+            else "No matching command found."
+        )
+
+    if not isinstance(reason, str) or not reason.strip():
+        reason = "No explanation provided."
+
+    # Step 8: Validate confidence
+    try:
+        confidence = float(confidence)
+    except (ValueError, TypeError):
+        return unknown_result("Invalid confidence score.")
+
+    if not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0:
+        return unknown_result("Invalid confidence score.")
+
+    # Step 9: Return validated result
+    return {
+        "command_name": command_name,
+        "reason": reason,
+        "confidence": confidence
+    }
