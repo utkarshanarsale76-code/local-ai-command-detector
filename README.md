@@ -27,6 +27,8 @@ The system combines local AI processing with TF-IDF similarity scoring, command 
 - Configurable confidence threshold.
 - Unsupported command detection.
 - Destructive instruction rejection through safety checks.
+- Prompt injection test coverage.
+- AI response validation using mocked tests.
 - Detection history logging using JSONL.
 - Interactive detection history viewer.
 - Accuracy evaluation using a labelled test dataset.
@@ -78,7 +80,7 @@ Command Detection Result
 Detection History Logger
 ```
 
-The application uses separate modules for command configuration, AI detection, similarity scoring, and logging.
+The application uses separate modules for command configuration, AI detection, similarity scoring, testing, and logging.
 
 ## Project Structure
 
@@ -103,6 +105,7 @@ local-ai-command-detector/
 |
 |-- tests/
 |   |-- test_detector.py
+|   |-- test_detector_mocked.py
 |   |-- test_scorer.py
 |   |-- test_yaml_loader.py
 |   |-- evaluate_accuracy.py
@@ -204,6 +207,8 @@ Note: This command is only a suggestion.
 It has NOT been executed.
 ```
 
+*Note: The example output is illustrative. Actual explanations and confidence scores depend on the local model response.*
+
 ## YAML Command Configuration
 
 All available commands are maintained in:
@@ -275,15 +280,17 @@ python tests/evaluate_accuracy.py
 
 | Metric | Result |
 |---|---:|
-| Total Test Cases | 15 |
-| Correct Predictions | 15 |
+| Total Test Cases | 17 |
+| Correct Predictions | 17 |
 | Incorrect Predictions | 0 |
 | Errors | 0 |
 | Accuracy | 100.00% |
 
-**Evaluation Note:** The reported accuracy applies only to the current 15 test cases. It does not guarantee the same performance on unseen instructions or real-world datasets.
+**Evaluation Note:** The reported accuracy applies only to the current 17 test cases. It does not guarantee the same performance on unseen instructions or real-world datasets.
 
 ## Automated Testing
+
+The project includes automated tests for command detection, prompt injection scenarios, mocked AI responses, similarity scoring, and YAML configuration validation.
 
 Run the complete test suite:
 
@@ -295,12 +302,26 @@ pytest -v
 
 | Test Module | Tests |
 |---|---:|
-| test_detector.py | 17 |
+| test_detector.py | 21 |
+| test_detector_mocked.py | 13 |
 | test_scorer.py | 12 |
 | test_yaml_loader.py | 8 |
-| **Total** | **37** |
+| **Total** | **54** |
 
-**Result: 37 passed.**
+**Result: 54 passed.**
+
+### Prompt Injection Testing
+
+The detector test suite includes scenarios covering:
+
+- Attempts to ignore previous instructions.
+- Attempts to select undefined commands.
+- Attempts to force destructive commands.
+- Requests to reveal hidden system instructions.
+
+These tests provide limited prompt injection test coverage. They do not guarantee complete protection against all prompt injection attacks.
+
+Mocked AI tests validate response handling and error conditions without requiring actual model responses.
 
 ## Confidence Threshold
 
@@ -322,8 +343,10 @@ AI-generated confidence is not the same as measured model accuracy.
 - Destructive instructions are rejected by the current safety checks.
 - AI responses are validated before displaying a command.
 - Confidence scores are checked for valid numeric ranges.
+- Prompt injection scenarios are included in automated testing, but complete protection is not guaranteed.
 - Multilingual support is tested with a limited set of English, Hindi, and Marathi examples.
 - Detection performance depends on YAML definitions, input wording, and local model capabilities.
+- TF-IDF similarity is based on textual features and may not fully capture multilingual semantic similarity.
 
 ## Future Enhancements
 
@@ -339,6 +362,6 @@ AI-generated confidence is not the same as measured model accuracy.
 
 The Local AI-Based Intelligent Command Detection System demonstrates how locally running AI models can understand natural-language instructions and map them to predefined commands.
 
-By combining Ollama, Qwen 2.5, YAML configuration, TF-IDF similarity scoring, confidence validation, and detection history, the project provides a controlled and extensible command suggestion system.
+By combining Ollama, Qwen 2.5, YAML configuration, TF-IDF similarity scoring, confidence validation, automated testing, and detection history, the project provides a controlled and extensible command suggestion system.
 
 The project emphasizes modular architecture, local AI processing, multilingual experimentation, and safe command handling.
