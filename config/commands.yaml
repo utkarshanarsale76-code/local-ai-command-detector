@@ -1,5 +1,8 @@
+
 commands:
   - name: SHOW_PENDING_VENDOR_PAYMENTS
+    action: SHOW
+    entity: VENDOR_PAYMENTS
     description: Show all pending payments for vendors.
     command: vendor payments --status pending
     examples:
@@ -8,6 +11,8 @@ commands:
       - Find vendors with outstanding payments.
 
   - name: SHOW_ALL_VENDORS
+    action: SHOW
+    entity: VENDORS
     description: Display all registered vendors.
     command: vendor list
     examples:
@@ -16,6 +21,8 @@ commands:
       - Display vendor details.
 
   - name: SHOW_EXPENSE_REPORT
+    action: SHOW
+    entity: EXPENSE_REPORT
     description: Display the expense report.
     command: expense report
     examples:

@@ -14,8 +14,29 @@ import yaml_engine.loader as loader
 from yaml_engine.loader import load_commands
 
 
-# Helper function to create temporary YAML files
+def valid_command(
+    name="SHOW_VENDORS",
+    action="SHOW",
+    entity="VENDORS",
+    description="Show vendors",
+    command="vendor list",
+    examples=None
+):
+    """Return a valid command definition."""
+
+    return {
+        "name": name,
+        "action": action,
+        "entity": entity,
+        "description": description,
+        "command": command,
+        "examples": examples or ["Show vendors"]
+    }
+
+
 def create_yaml_file(monkeypatch, commands):
+    """Create a temporary YAML configuration."""
+
     file_path = Path(tempfile.mktemp(suffix=".yaml"))
 
     file_path.write_text(
@@ -35,7 +56,7 @@ def create_yaml_file(monkeypatch, commands):
     return file_path
 
 
-# Existing tests
+# Basic loader tests
 
 def test_load_commands_returns_list():
     commands = load_commands()
@@ -52,6 +73,8 @@ def test_commands_have_required_fields():
 
     required_fields = [
         "name",
+        "action",
+        "entity",
         "description",
         "command",
         "examples"
@@ -70,22 +93,12 @@ def test_command_names_are_unique():
     assert len(names) == len(set(names))
 
 
-# New validation tests
+# Command validation tests
 
 def test_duplicate_command_names_are_rejected(monkeypatch):
     commands = [
-        {
-            "name": "SHOW_VENDORS",
-            "description": "Show vendors",
-            "command": "vendor list",
-            "examples": ["Show vendors"]
-        },
-        {
-            "name": "SHOW_VENDORS",
-            "description": "Display vendors",
-            "command": "vendor show",
-            "examples": ["Display vendors"]
-        }
+        valid_command(name="SHOW_VENDORS"),
+        valid_command(name="SHOW_VENDORS")
     ]
 
     create_yaml_file(monkeypatch, commands)
@@ -95,12 +108,9 @@ def test_duplicate_command_names_are_rejected(monkeypatch):
 
 
 def test_empty_command_name_is_rejected(monkeypatch):
-    commands = [{
-        "name": "",
-        "description": "Show vendors",
-        "command": "vendor list",
-        "examples": ["Show vendors"]
-    }]
+    commands = [
+        valid_command(name="")
+    ]
 
     create_yaml_file(monkeypatch, commands)
 
@@ -108,13 +118,54 @@ def test_empty_command_name_is_rejected(monkeypatch):
         load_commands()
 
 
+def test_empty_action_is_rejected(monkeypatch):
+    commands = [
+        valid_command(action="")
+    ]
+
+    create_yaml_file(monkeypatch, commands)
+
+    with pytest.raises(ValueError, match="non-empty string"):
+        load_commands()
+
+
+def test_empty_entity_is_rejected(monkeypatch):
+    commands = [
+        valid_command(entity="")
+    ]
+
+    create_yaml_file(monkeypatch, commands)
+
+    with pytest.raises(ValueError, match="non-empty string"):
+        load_commands()
+
+
+def test_missing_action_is_rejected(monkeypatch):
+    command = valid_command()
+    del command["action"]
+
+    create_yaml_file(monkeypatch, [command])
+
+    with pytest.raises(ValueError, match="action"):
+        load_commands()
+
+
+def test_missing_entity_is_rejected(monkeypatch):
+    command = valid_command()
+    del command["entity"]
+
+    create_yaml_file(monkeypatch, [command])
+
+    with pytest.raises(ValueError, match="entity"):
+        load_commands()
+
+
 def test_invalid_example_type_is_rejected(monkeypatch):
-    commands = [{
-        "name": "SHOW_VENDORS",
-        "description": "Show vendors",
-        "command": "vendor list",
-        "examples": ["Show vendors", 123]
-    }]
+    commands = [
+        valid_command(
+            examples=["Show vendors", 123]
+        )
+    ]
 
     create_yaml_file(monkeypatch, commands)
 

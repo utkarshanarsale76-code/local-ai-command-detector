@@ -298,17 +298,19 @@ Run the complete test suite:
 pytest -v
 ```
 
+
+
 ### Latest Test Results
 
 | Test Module | Tests |
 |---|---:|
 | test_detector.py | 21 |
-| test_detector_mocked.py | 13 |
+| test_detector_mocked.py | 17 |
 | test_scorer.py | 12 |
-| test_yaml_loader.py | 8 |
-| **Total** | **54** |
+| test_yaml_loader.py | 12 |
+| **Total** | **62** |
 
-**Result: 54 passed.**
+**Result: 62 passed.**
 
 ### Prompt Injection Testing
 

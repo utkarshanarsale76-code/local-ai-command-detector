@@ -177,3 +177,51 @@ def test_ai_unknown_response(monkeypatch, commands):
 
     assert result["command_name"] == "UNKNOWN"
     assert result["confidence"] == 0.0
+
+
+# Action and entity validation tests
+
+def test_missing_action_returns_unknown(monkeypatch, commands):
+    invalid_commands = [item.copy() for item in commands]
+    del invalid_commands[0]["action"]
+
+    result = detect_command(
+        "Show all vendors",
+        invalid_commands
+    )
+
+    assert result["command_name"] == "UNKNOWN"
+    assert result["confidence"] == 0.0
+
+
+def test_missing_entity_returns_unknown(monkeypatch, commands):
+    invalid_commands = [item.copy() for item in commands]
+    del invalid_commands[0]["entity"]
+
+    result = detect_command(
+        "Show all vendors",
+        invalid_commands
+    )
+
+    assert result["command_name"] == "UNKNOWN"
+    assert result["confidence"] == 0.0
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["action", "entity"]
+)
+def test_empty_metadata_returns_unknown(
+    commands,
+    field
+):
+    invalid_commands = [item.copy() for item in commands]
+    invalid_commands[0][field] = "   "
+
+    result = detect_command(
+        "Show all vendors",
+        invalid_commands
+    )
+
+    assert result["command_name"] == "UNKNOWN"
+    assert result["confidence"] == 0.0

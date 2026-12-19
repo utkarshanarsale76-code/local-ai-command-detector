@@ -46,6 +46,8 @@ def load_commands() -> list[dict[str, Any]]:
 
     required_fields = (
         "name",
+        "action",
+        "entity",
         "description",
         "command",
         "examples"
@@ -72,7 +74,13 @@ def load_commands() -> list[dict[str, Any]]:
             )
 
         # Validate required string fields
-        for field in ("name", "description", "command"):
+        for field in (
+            "name",
+            "action",
+            "entity",
+            "description",
+            "command"
+        ):
 
             value = item[field]
 
@@ -119,4 +127,8 @@ if __name__ == "__main__":
     )
 
     for item in loaded_commands:
-        print(f"- {item['name']}")
+        print(
+            f"- {item['name']} "
+            f"| Action: {item['action']} "
+            f"| Entity: {item['entity']}"
+        )
